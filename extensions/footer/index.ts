@@ -98,30 +98,30 @@ export default function (pi: ExtensionAPI) {
           const contextUsage = ctx.getContextUsage();
           const contextWindow =
             contextUsage?.contextWindow ?? ctx.model?.contextWindow ?? 0;
-          const contextPctVal =
-            contextUsage?.percent ??
-            (contextWindow > 0
-              ? ((totalInput + totalOutput) / contextWindow) * 100
-              : 0);
+          const contextPctVal = contextUsage?.percent ?? 0;
           const contextPct =
-            contextUsage?.percent != null ? contextPctVal.toFixed(1) : "?";
+            contextUsage?.percent !== null ? contextPctVal.toFixed(1) : "?";
 
           // ── LINE 1 ──────────────────────────────────────────────────────────
 
           // Context progress bar
           let contextBar = "";
           if (contextWindow > 0) {
-            const pct = Math.min(1, contextPctVal / 100);
+            const isUnknown = contextUsage?.percent === null;
+            const pct = isUnknown ? 0 : Math.min(1, contextPctVal / 100);
             const barWidth = 12;
             const filled = Math.round(pct * barWidth);
-            const bar = "━".repeat(filled) + "─".repeat(barWidth - filled);
+            const bar = isUnknown
+              ? "─".repeat(barWidth)
+              : "━".repeat(filled) + "─".repeat(barWidth - filled);
             const barToken =
               pct >= 0.9 ? "error" : pct >= 0.7 ? "warning" : "syntaxString";
             const contextFrameToken = "syntaxString";
+            const pctLabel = isUnknown ? "?" : Math.round(contextPctVal) + "%";
             contextBar =
               c(contextFrameToken, iconContext + " ") +
-              c(barToken, bar) +
-              c(contextFrameToken, " " + Math.round(contextPctVal) + "%");
+              c(isUnknown ? "dim" : barToken, bar) +
+              c(contextFrameToken, " " + pctLabel);
           }
 
           // Thinking display
